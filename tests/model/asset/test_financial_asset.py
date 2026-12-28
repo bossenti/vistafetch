@@ -137,8 +137,18 @@ class TestFinancialAsset(TestCase):
         result = Fund.model_validate(test_input).get_day_price_data(
             day=datetime.today()
         )
-        self.assertTrue(isinstance(result, PriceData))
-        self.assertEqual(
-            datetime(year=2023, month=10, day=13, hour=12), result.datetime_high
+        expected = datetime(
+            year=2023,
+            month=10,
+            day=13,
+            hour=12,
+            tzinfo=timezone.utc,
         )
+
+        self.assertTrue(isinstance(result, PriceData))
+        self.assertEqual(expected, result.datetime_high)
+        self.assertEqual(expected, result.datetime_last)
+        self.assertEqual(expected, result.datetime_low)
+        self.assertEqual(expected, result.datetime_open)
+        self.assertEqual(timezone.utc, result.datetime_high.tzinfo)
         self.assertEqual(EXPECTED_PRICE_DATA_LAST, result.last)

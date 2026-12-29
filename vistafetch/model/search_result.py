@@ -7,6 +7,7 @@ from pydantic import Field
 from rich.console import Console
 from rich.table import Table
 
+from vistafetch.exceptions import NoSearchResultsError
 from vistafetch.model.asset import Bond, Derivative, Fund, Index, PreciousMetal, Stock
 from vistafetch.model.asset.financial_asset import FinancialAsset
 from vistafetch.model.base import VistaEntity
@@ -54,11 +55,11 @@ class SearchResult(VistaEntity):
         Raises:
         ------
         AttributeError: in case the given index is not available
-        RuntimeError: in case the search didn't return any match
+        NoSearchResultsError: in case the search did not return any match
 
         """
         if len(self.assets) == 0:
-            raise RuntimeError(
+            raise NoSearchResultsError(
                 f"No results found for search term '{self.search_value}'"
             )
         try:

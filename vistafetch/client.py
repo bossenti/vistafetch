@@ -6,6 +6,7 @@ from vistafetch.logs import set_up_logging
 from requests import HTTPError
 
 from vistafetch.constants import ONVISTA_API_BASE_URL
+from vistafetch.exceptions import ApiResponseError
 from vistafetch.session import api_session
 from vistafetch.model import SearchResult
 
@@ -75,7 +76,7 @@ class VistaFetchClient:
         try:
             response.raise_for_status()
         except HTTPError as e:
-            raise RuntimeError(f"API does not return a valid response: {e}")
+            raise ApiResponseError(f"API does not return a valid response: {e}") from e
         logger.debug(f"Response retrieved from the API: {response.json()}")
 
         return SearchResult.model_validate(response.json())

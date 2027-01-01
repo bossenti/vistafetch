@@ -10,6 +10,7 @@ from pydantic import Field
 from requests import HTTPError
 
 from vistafetch.constants import ONVISTA_API_BASE_URL
+from vistafetch.exceptions import ApiResponseError, MarketInfoUnavailableError
 from vistafetch.model.asset import PriceData
 from vistafetch.model.asset.financial_asset_type import FinancialAssetType
 from vistafetch.model.base import VistaEntity
@@ -81,7 +82,7 @@ class FinancialAsset(VistaEntity, ABC):
             )
 
         if self.market is None:
-            raise RuntimeError(
+            raise MarketInfoUnavailableError(
                 "No market information available - Unable to query price data."
             )
 
@@ -130,7 +131,7 @@ class FinancialAsset(VistaEntity, ABC):
         try:
             response.raise_for_status()
         except HTTPError as e:
-            raise RuntimeError(f"API does not return a valid response: {e}")
+            raise ApiResponseError(f"API does not return a valid response: {e}") from e
 
         response_dict = response.json()
         if "quote" not in response_dict.keys():

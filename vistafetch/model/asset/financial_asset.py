@@ -9,7 +9,7 @@ from typing import Literal
 from pydantic import Field
 from requests import HTTPError
 
-from vistafetch.constants import ONVISTA_API_BASE_URL
+from vistafetch.constants import ONVISTA_API_BASE_URL, ONVISTA_API_TIMEZONE
 from vistafetch.model.asset import PriceData
 from vistafetch.model.asset.financial_asset_type import FinancialAssetType
 from vistafetch.model.base import VistaEntity
@@ -105,12 +105,15 @@ class FinancialAsset(VistaEntity, ABC):
                 open=None,
             )
 
+        timestamp = dt.datetime.fromtimestamp(
+            price_raw["datetimeLast"][0], tz=ONVISTA_API_TIMEZONE
+        )
         return PriceData.model_construct(
             currency_symbol=price_raw["isoCurrency"],
-            datetime_high=dt.datetime.fromtimestamp(price_raw["datetimeLast"][0]),
-            datetime_last=dt.datetime.fromtimestamp(price_raw["datetimeLast"][0]),
-            datetime_low=dt.datetime.fromtimestamp(price_raw["datetimeLast"][0]),
-            datetime_open=dt.datetime.fromtimestamp(price_raw["datetimeLast"][0]),
+            datetime_high=timestamp,
+            datetime_last=timestamp,
+            datetime_low=timestamp,
+            datetime_open=timestamp,
             high=price_raw["high"][0],
             last=price_raw["last"][0],
             low=price_raw["low"][0],
